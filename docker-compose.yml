@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: financials_db
+    environment:
+      POSTGRES_USER: financials
+      POSTGRES_PASSWORD: financials123
+      POSTGRES_DB: financials
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - financials_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: financials_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - financials_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: financials_backend
+    environment:
+      DATABASE_URL: postgresql://financials:financials123@postgres:5432/financials
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY: your-secret-key-change-in-production
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - financials_network
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: financials_frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_PUBLIC_WS_URL: ws://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - financials_network
+
+volumes:
+  postgres_data:
+
+networks:
+  financials_network:
+    driver: bridge
