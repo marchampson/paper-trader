@@ -7,9 +7,10 @@ import { useStore } from '@/stores/useStore';
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSwitchToRegister?: () => void;
 }
 
-export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, onSwitchToRegister }: LoginModalProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -129,6 +130,22 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               Demo Account (demo / demo123)
             </button>
           </div>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-gray-700">
+          <p className="text-sm text-gray-400">
+            Don't have an account?{' '}
+            {onSwitchToRegister ? (
+              <button
+                onClick={onSwitchToRegister}
+                className="text-green-400 hover:text-green-300"
+              >
+                Sign up here
+              </button>
+            ) : (
+              <span className="text-gray-500">Sign up</span>
+            )}
+          </p>
         </div>
 
         <div className="mt-4 text-xs text-gray-500">

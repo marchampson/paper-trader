@@ -6,12 +6,14 @@ import { EXCHANGES, getMarketStatus, getUserTime, formatTimeInUserTimezone } fro
 import SettingsModal from './SettingsModal';
 import HelpModal from './HelpModal';
 import LoginModal from './LoginModal';
+import RegistrationModal from './RegistrationModal';
 
 export default function Header() {
   const { currentSymbol, currentQuote, currentExchange, userTimezone, user, logout } = useStore();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
   const [marketStatus, setMarketStatus] = useState<{
     isOpen: boolean;
     status: string;
@@ -81,12 +83,20 @@ export default function Header() {
             </button>
           </div>
         ) : (
-          <button
-            onClick={() => setIsLoginOpen(true)}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors"
-          >
-            Login
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsLoginOpen(true)}
+              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors"
+            >
+              Login
+            </button>
+            <button
+              onClick={() => setIsRegistrationOpen(true)}
+              className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm rounded transition-colors"
+            >
+              Sign Up
+            </button>
+          </div>
         )}
 
         {/* Help Icon */}
@@ -182,7 +192,24 @@ export default function Header() {
     <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
 
     {/* Login Modal */}
-    <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
+    <LoginModal
+      isOpen={isLoginOpen}
+      onClose={() => setIsLoginOpen(false)}
+      onSwitchToRegister={() => {
+        setIsLoginOpen(false);
+        setIsRegistrationOpen(true);
+      }}
+    />
+
+    {/* Registration Modal */}
+    <RegistrationModal
+      isOpen={isRegistrationOpen}
+      onClose={() => setIsRegistrationOpen(false)}
+      onSwitchToLogin={() => {
+        setIsRegistrationOpen(false);
+        setIsLoginOpen(true);
+      }}
+    />
     </>
   );
 }
